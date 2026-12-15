@@ -1,0 +1,66 @@
+spring:
+  application:
+    name: spring-concurrency-blueprint
+  docker:
+    compose:
+      enabled: false
+  datasource:
+    url: jdbc:h2:mem:aidemo;DB_CLOSE_DELAY=-1
+    driver-class-name: org.h2.Driver
+    username: sa
+    password:
+    hikari:
+      maximum-pool-size: 20
+      minimum-idle: 5
+      connection-timeout: 2000
+  r2dbc:
+    url: r2dbc:h2:mem:///aidemo?options=DB_CLOSE_DELAY=-1
+    username: sa
+    password:
+
+app:
+  concurrency:
+    db-permits: 20
+
+---
+spring:
+  config:
+    activate:
+      on-profile: platform
+  main:
+    web-application-type: servlet
+  threads:
+    virtual:
+      enabled: false
+  autoconfigure:
+    exclude:
+      - org.springframework.boot.autoconfigure.r2dbc.R2dbcAutoConfiguration
+      - org.springframework.boot.autoconfigure.data.r2dbc.R2dbcDataAutoConfiguration
+
+---
+spring:
+  config:
+    activate:
+      on-profile: virtual
+  main:
+    web-application-type: servlet
+  threads:
+    virtual:
+      enabled: true
+  autoconfigure:
+    exclude:
+      - org.springframework.boot.autoconfigure.r2dbc.R2dbcAutoConfiguration
+      - org.springframework.boot.autoconfigure.data.r2dbc.R2dbcDataAutoConfiguration
+
+---
+spring:
+  config:
+    activate:
+      on-profile: reactive
+  main:
+    web-application-type: reactive
+  autoconfigure:
+    exclude:
+      - org.springframework.boot.autoconfigure.jdbc.DataSourceAutoConfiguration
+      - org.springframework.boot.autoconfigure.jdbc.JdbcClientAutoConfiguration
+      - org.springframework.boot.autoconfigure.jdbc.JdbcTemplateAutoConfiguration
